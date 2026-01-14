@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "id": "carpet_ftv_addition",
+  "version": "${version}",
+  "name": "carpet FTV addition",
+  "description": "",
+  "authors": [],
+  "contact": {},
+  "license": "All-Rights-Reserved",
+  "icon": "assets/carpet_ftv_addition/icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "dimcaftv.carpet_ftv_addition.CarpetFTVAddition"
+    ]
+  },
+  "mixins": [
+    "carpet_ftv_addition.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=${loader_version}",
+    "minecraft": "${minecraft_version}",
+    "carpet": "${carpet_dependency}"
+  }
+}
