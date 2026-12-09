@@ -1,3 +1,4 @@
 {
-  "carpet.rule.fakePlayersAnnounceAdvancements.desc": "Announce fake players advancements"
+  "carpet.rule.fakePlayerAnnounceAdvancements.desc": "Announce fake players advancements",
+  "carpet.rule.consoleLogAdvancements.desc": "Log advancements to the server console"
 }

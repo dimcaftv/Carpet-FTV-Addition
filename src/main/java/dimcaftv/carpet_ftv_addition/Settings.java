@@ -6,5 +6,8 @@ public class Settings {
     public static final String FTV = "FTV";
 
     @Rule(categories = { FTV })
-    public static boolean fakePlayersAnnounceAdvancements = true;
+    public static boolean fakePlayerAnnounceAdvancements = true;
+
+    @Rule(categories = {FTV})
+    public static boolean consoleLogAdvancements = true;
 }
