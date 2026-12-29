@@ -1,4 +1,5 @@
 {
   "carpet.rule.fakePlayerAnnounceAdvancements.desc": "Announce fake players advancements",
-  "carpet.rule.consoleLogAdvancements.desc": "Log advancements to the server console"
+  "carpet.rule.consoleLogAdvancements.desc": "Log advancements to the server console",
+  "carpet.rule.advancementAnnouncementThreshold.desc": "Minimum number of obtained advancements required to announce new advancements in chat"
 }

@@ -14,3 +14,9 @@ Because why not
 * Type: `Boolean`
 * Default value: `true`
 * Categories: `FTV`
+
+### advancementAnnouncementThreshold
+
+* Type: `Integer`
+* Default value: `0`
+* Categories: `FTV`

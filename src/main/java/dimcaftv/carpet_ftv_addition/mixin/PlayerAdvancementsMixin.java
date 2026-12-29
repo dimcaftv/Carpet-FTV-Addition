@@ -18,8 +18,12 @@ public abstract class PlayerAdvancementsMixin {
     private ServerPlayer player;
 
     @Inject(method = "method_53637", at = @At("HEAD"), cancellable = true)
-    private void suppressFakePlayerAnnouncement(AdvancementHolder advancementHolder, DisplayInfo displayInfo, CallbackInfo ci) {
-        if (!Settings.fakePlayerAnnounceAdvancements && Utils.isFakePlayer(player)) {
+    private void suppressAnnouncement(AdvancementHolder advancementHolder, DisplayInfo displayInfo, CallbackInfo ci) {
+        // Rewards (and BACAP's score_add) already ran, so the count includes this advancement.
+        boolean muteFakePlayer = !Settings.fakePlayerAnnounceAdvancements && Utils.isFakePlayer(player);
+        boolean belowThreshold = Settings.advancementAnnouncementThreshold > 0
+                && Utils.getAdvancementCount(player) < Settings.advancementAnnouncementThreshold;
+        if (muteFakePlayer || belowThreshold) {
             ci.cancel();
         }
     }
