@@ -14,4 +14,7 @@ public class Settings {
 
     @Rule(categories = {FTV}, validators = Validators.NonNegativeNumber.class)
     public static int advancementAnnouncementThreshold = 0;
+
+    @Rule(categories = {FTV})
+    public static boolean antiBambooCrash = false;
 }

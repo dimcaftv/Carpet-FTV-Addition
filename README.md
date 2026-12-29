@@ -20,3 +20,9 @@ Because why not
 * Type: `Integer`
 * Default value: `0`
 * Categories: `FTV`
+
+### antiBambooCrash
+
+* Type: `Boolean`
+* Default value: `false`
+* Categories: `FTV`

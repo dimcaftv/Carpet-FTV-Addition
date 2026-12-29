@@ -1,5 +1,6 @@
 {
   "carpet.rule.fakePlayerAnnounceAdvancements.desc": "Announce fake players advancements",
   "carpet.rule.consoleLogAdvancements.desc": "Log advancements to the server console",
-  "carpet.rule.advancementAnnouncementThreshold.desc": "Minimum number of obtained advancements required to announce new advancements in chat"
+  "carpet.rule.advancementAnnouncementThreshold.desc": "Minimum number of obtained advancements required to announce new advancements in chat",
+  "carpet.rule.antibamboocrash.desc": "Prevent bone meal from crashing the server when growing bamboo at the world height limit"
 }

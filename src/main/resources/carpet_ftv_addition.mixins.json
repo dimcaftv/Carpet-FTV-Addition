@@ -4,6 +4,7 @@
   "package": "dimcaftv.carpet_ftv_addition.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
+    "BambooStalkBlockMixin",
     "MinecraftServerMixin",
     "PlayerAdvancementsMixin"
   ],
