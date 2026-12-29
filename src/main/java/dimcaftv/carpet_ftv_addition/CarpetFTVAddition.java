@@ -6,7 +6,13 @@ import com.google.common.reflect.TypeToken;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.Strictness;
+import com.mojang.brigadier.CommandDispatcher;
+import dimcaftv.carpet_ftv_addition.chunkdelete.ChunkDeletionManager;
+import dimcaftv.carpet_ftv_addition.commands.ChunkDeleteCommand;
 import net.fabricmc.api.ModInitializer;
+import net.minecraft.commands.CommandBuildContext;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.server.MinecraftServer;
 import org.apache.commons.io.IOUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -29,6 +35,16 @@ public class CarpetFTVAddition implements CarpetExtension, ModInitializer {
     @Override
     public void onGameStarted() {
         CarpetServer.settingsManager.parseSettingsClass(Settings.class);
+    }
+
+    @Override
+    public void onServerLoaded(MinecraftServer server) {
+        ChunkDeletionManager.applyPendingOnStartup(server);
+    }
+
+    @Override
+    public void registerCommands(CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext commandBuildContext) {
+        ChunkDeleteCommand.register(dispatcher);
     }
 
     @Override

@@ -26,3 +26,20 @@ Because why not
 * Type: `Boolean`
 * Default value: `false`
 * Categories: `FTV`
+
+## Commands
+
+### `/chunkdelete`
+
+Deletes chunks by inhabited time (`InhabitedTime` in chunk NBT) on the next server start, before the world is loaded.
+Requires permission level 3 (admin).
+
+* `/chunkdelete queue <ticks>` — scans region files of the current dimension and queues chunks with
+  `InhabitedTime < ticks`. Chunks with saved tickets (force-loaded, portals, etc.) are skipped. Blocks the server while
+  scanning.
+* `/chunkdelete list` — shows queued chunk counts per dimension.
+* `/chunkdelete clear` — clears the pending list.
+
+The pending list is stored in `<world>/carpet_ftv_addition/pending_chunk_deletes.json`. On startup the listed chunks are
+removed from the `entities`, `poi` and `region` files (region last). Maps, raids, structure references in neighbouring
+chunks and player data are not cleaned; chunks with tickets are never deleted.
