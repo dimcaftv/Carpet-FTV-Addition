@@ -23,17 +23,19 @@ public final class ChunkDeleteCommand {
                 .requires(Commands.hasPermission(Commands.LEVEL_ADMINS))
                 .then(Commands.literal("queue")
                         .then(Commands.argument("ticks", LongArgumentType.longArg(0))
-                                .executes(ChunkDeleteCommand::queue)))
+                                .executes(ctx -> queue(ctx, -1))
+                                .then(Commands.argument("radius", LongArgumentType.longArg(0))
+                                        .executes(ctx -> queue(ctx, LongArgumentType.getLong(ctx, "radius"))))))
                 .then(Commands.literal("list").executes(ChunkDeleteCommand::list))
                 .then(Commands.literal("clear").executes(ChunkDeleteCommand::clear)));
     }
 
-    private static int queue(CommandContext<CommandSourceStack> ctx) {
+    private static int queue(CommandContext<CommandSourceStack> ctx, long exclusionRadius) {
         CommandSourceStack source = ctx.getSource();
         long ticks = LongArgumentType.getLong(ctx, "ticks");
         ServerLevel level = source.getLevel();
         try {
-            ChunkDeletionManager.ScanResult result = ChunkDeletionManager.queueScan(level, ticks);
+            ChunkDeletionManager.ScanResult result = ChunkDeletionManager.queueScan(level, ticks, exclusionRadius);
             String dimension = level.dimension().identifier().toString();
             source.sendSuccess(() -> Component.literal(
                     "Chunk scan " + dimension + ": checked " + result.scanned() + " chunks, " + result.matched()

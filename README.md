@@ -34,9 +34,10 @@ Because why not
 Deletes chunks by inhabited time (`InhabitedTime` in chunk NBT) on the next server start, before the world is loaded.
 Requires permission level 3 (admin).
 
-* `/chunkdelete queue <ticks>` — scans region files of the current dimension and queues chunks with
-  `InhabitedTime < ticks`. Chunks with saved tickets (force-loaded, portals, etc.) are skipped. Blocks the server while
-  scanning.
+* `/chunkdelete queue <ticks> [radius]` — scans region files of the current dimension and queues chunks with
+  `InhabitedTime < ticks`. Chunks with saved tickets (force-loaded, portals, etc.) are skipped. Optional `radius` (in
+  blocks) excludes chunks intersecting the square `[-radius, radius]` around block coordinates 0,0 from scanning.
+  Blocks the server while scanning.
 * `/chunkdelete list` — shows queued chunk counts per dimension.
 * `/chunkdelete clear` — clears the pending list.
 

@@ -109,7 +109,13 @@ public final class ChunkDeletionManager {
         return !tickets.getTickets(pos).isEmpty();
     }
 
-    public static ScanResult queueScan(ServerLevel level, long threshold) throws IOException {
+    private static boolean isExcluded(ChunkPos pos, long radius) {
+        if (radius < 0) return false;
+        return pos.getMinBlockX() <= radius && pos.getMaxBlockX() >= -radius
+                && pos.getMinBlockZ() <= radius && pos.getMaxBlockZ() >= -radius;
+    }
+
+    public static ScanResult queueScan(ServerLevel level, long threshold, long exclusionRadius) throws IOException {
         MinecraftServer server = level.getServer();
         ResourceKey<Level> dimension = level.dimension();
         String dimensionId = dimension.identifier().toString();
@@ -128,6 +134,7 @@ public final class ChunkDeletionManager {
 
         long scanned = 0, matched = 0, added = 0, alreadyQueued = 0, skippedTickets = 0;
         for (Map.Entry<Long, Long> entry : loadedInhabited.entrySet()) {
+            if (isExcluded(new ChunkPos(entry.getKey()), exclusionRadius)) continue;
             scanned++;
             if (entry.getValue() >= threshold) continue;
             matched++;
@@ -170,7 +177,8 @@ public final class ChunkDeletionManager {
                         for (int lz = 0; lz < 32; lz++) {
                             ChunkPos pos = new ChunkPos(rx * 32 + lx, rz * 32 + lz);
                             long key = pos.toLong();
-                            if (loadedInhabited.containsKey(key) || !regionFile.hasChunk(pos)) continue;
+                            if (isExcluded(pos, exclusionRadius) || loadedInhabited.containsKey(key) || !regionFile.hasChunk(pos))
+                                continue;
                             scanned++;
                             long inhabited;
                             try (DataInputStream in = regionFile.getChunkDataInputStream(pos)) {
