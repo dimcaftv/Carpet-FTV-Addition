@@ -288,6 +288,7 @@ public final class ChunkDeletionManager {
                         openError = true;
                     }
 
+                    boolean emptyEntities = false, emptyPoi = false, emptyRegion = false;
                     try {
                         if (openError) {
                             errors += chunks.size();
@@ -327,11 +328,17 @@ public final class ChunkDeletionManager {
                                 errors++;
                             }
                         }
+                        emptyEntities = entities != null && hasNoChunks(entities, rx, rz);
+                        emptyPoi = poi != null && hasNoChunks(poi, rx, rz);
+                        emptyRegion = chunkRegion != null && hasNoChunks(chunkRegion, rx, rz);
                     } finally {
                         closeQuietly(entities);
                         closeQuietly(poi);
                         closeQuietly(chunkRegion);
                     }
+                    if (emptyEntities) deleteRegion(entities);
+                    if (emptyPoi) deleteRegion(poi);
+                    if (emptyRegion) deleteRegion(chunkRegion);
                 }
             } finally {
                 if (dataStorage != null) {
@@ -354,6 +361,27 @@ public final class ChunkDeletionManager {
         if (deleted > 0 || skippedTickets > 0 || errors > 0) {
             CarpetFTVAddition.LOGGER.info("Chunk deletion on startup: cleaned {} chunk(s), skipped {} with tickets, {} error(s) in {} ms",
                     deleted, skippedTickets, errors, System.currentTimeMillis() - started);
+        }
+    }
+
+    private static boolean hasNoChunks(RegionFile regionFile, int rx, int rz) {
+        for (int lx = 0; lx < 32; lx++) {
+            for (int lz = 0; lz < 32; lz++) {
+                if (regionFile.hasChunk(new ChunkPos(rx * 32 + lx, rz * 32 + lz))) return false;
+            }
+        }
+        return true;
+    }
+
+    private static void deleteRegion(RegionFile regionFile) {
+        if (regionFile == null) return;
+        Path path = regionFile.getPath();
+        try {
+            if (Files.deleteIfExists(path)) {
+                CarpetFTVAddition.LOGGER.info("Deleted empty region file {}", path);
+            }
+        } catch (IOException e) {
+            CarpetFTVAddition.LOGGER.warn("Failed to delete empty region file {}", path, e);
         }
     }
 

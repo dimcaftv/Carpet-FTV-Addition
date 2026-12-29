@@ -41,5 +41,6 @@ Requires permission level 3 (admin).
 * `/chunkdelete clear` — clears the pending list.
 
 The pending list is stored in `<world>/carpet_ftv_addition/pending_chunk_deletes.json`. On startup the listed chunks are
-removed from the `entities`, `poi` and `region` files (region last). Maps, raids, structure references in neighbouring
+removed from the `entities`, `poi` and `region` files (region last); region files left with no chunks are deleted. Maps,
+raids, structure references in neighbouring
 chunks and player data are not cleaned; chunks with tickets are never deleted.
