@@ -29,9 +29,14 @@ Because why not
 
 ## Commands
 
+### `/regen`
+
+* `/regen` — regenerates the chunk at the command source position.
+* `/regen <from> <to>` — regenerates all chunks covering the rectangle. All chunks in the area must be loaded.
+
 ### `/chunkdelete`
 
-Deletes chunks by inhabited time (`InhabitedTime` in chunk NBT) on the next server start, before the world is loaded.
+Deletes chunks by inhabited time on the next server start, before the world is loaded.
 Requires permission level 3 (admin).
 
 * `/chunkdelete queue <ticks> [radius]` — scans region files of the current dimension and queues chunks with

@@ -9,6 +9,8 @@ import com.google.gson.Strictness;
 import com.mojang.brigadier.CommandDispatcher;
 import dimcaftv.carpet_ftv_addition.chunkdelete.ChunkDeletionManager;
 import dimcaftv.carpet_ftv_addition.commands.ChunkDeleteCommand;
+import dimcaftv.carpet_ftv_addition.commands.RegenCommand;
+import dimcaftv.carpet_ftv_addition.regen.RegenScheduler;
 import net.fabricmc.api.ModInitializer;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
@@ -43,8 +45,19 @@ public class CarpetFTVAddition implements CarpetExtension, ModInitializer {
     }
 
     @Override
+    public void onTick(MinecraftServer server) {
+        RegenScheduler.tick(server);
+    }
+
+    @Override
+    public void onServerClosed(MinecraftServer server) {
+        RegenScheduler.reset();
+    }
+
+    @Override
     public void registerCommands(CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext commandBuildContext) {
         ChunkDeleteCommand.register(dispatcher);
+        RegenCommand.register(dispatcher);
     }
 
     @Override
