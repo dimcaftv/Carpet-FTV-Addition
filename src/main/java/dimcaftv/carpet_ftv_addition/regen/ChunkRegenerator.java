@@ -180,6 +180,69 @@ public final class ChunkRegenerator {
         }
     }
 
+    public static void applyFullPostNoiseWorldGen(
+            ServerLevel level,
+            ChunkPos pos,
+            ProtoChunk withNoise,
+            ChunkGenerator generator,
+            RandomState randomState,
+            StructureManager structureManager,
+            Map<Long, ProtoChunk> neighborNoise
+    ) {
+        ServerChunkCache chunkSource = level.getChunkSource();
+        int r = worldGenHaloChunkRadius();
+        Map<Long, ProtoChunk> neighbors = neighborNoise != null ? neighborNoise : Map.of();
+
+        withNoise.setPersistedStatus(ChunkStatus.NOISE);
+
+        StaticCache2D<GenerationChunkHolder> cache = StaticCache2D.create(pos.x, pos.z, r, (gx, gz) -> {
+            ChunkPos cp = new ChunkPos(gx, gz);
+            if (gx == pos.x && gz == pos.z) {
+                return new StaticChunkHolder(cp, withNoise);
+            }
+            LevelChunk neighbor = chunkSource.getChunkNow(gx, gz);
+            if (neighbor != null) {
+                return new StaticChunkHolder(cp, new ImposterProtoChunk(neighbor, true));
+            }
+            long key = ChunkPos.asLong(gx, gz);
+            ProtoChunk placeholder = neighbors.get(key);
+            if (placeholder == null) {
+                CarpetFTVAddition.LOGGER.debug("Prepared neighbor unloaded at {},{}; using empty proto", gx, gz);
+                placeholder = createEmptyProto(level, cp);
+            }
+            placeholder.setPersistedStatus(ChunkStatus.CARVERS);
+            return new StaticChunkHolder(cp, placeholder);
+        });
+
+        ChunkStep featuresStep = ChunkPyramid.GENERATION_PYRAMID.getStepTo(ChunkStatus.FEATURES);
+        WorldGenRegion region = new WorldGenRegion(level, cache, featuresStep, withNoise);
+        StructureManager scopedStructures = structureManager.forWorldGenRegion(region);
+
+        if (level.getServer().getWorldData().worldGenOptions().generateStructures()) {
+            generator.createStructures(
+                    level.registryAccess(),
+                    chunkSource.getGeneratorState(),
+                    level.structureManager(),
+                    withNoise,
+                    level.getStructureManager(),
+                    level.dimension());
+        }
+        generator.createReferences(region, scopedStructures, withNoise);
+
+        generator.buildSurface(region, scopedStructures, randomState, withNoise);
+        withNoise.setPersistedStatus(ChunkStatus.SURFACE);
+
+        generator.applyCarvers(region, level.getSeed(), randomState, region.getBiomeManager(), scopedStructures, withNoise);
+        withNoise.setPersistedStatus(ChunkStatus.CARVERS);
+
+        generator.applyBiomeDecoration(region, withNoise, scopedStructures);
+        withNoise.setPersistedStatus(ChunkStatus.FEATURES);
+
+        for (ProtoChunk placeholder : neighbors.values()) {
+            placeholder.setPersistedStatus(ChunkStatus.FEATURES);
+        }
+    }
+
     public static boolean applyNoiseToLiveChunkBand(
             ServerLevel level,
             ChunkPos pos,
@@ -283,6 +346,12 @@ public final class ChunkRegenerator {
         }
         poiManager.flush(pos);
 
+        clearEntityStorage(entityManager, pos);
+    }
+
+    public static void clearEntityStorageData(ServerLevel level, ChunkPos pos) {
+        PersistentEntitySectionManager<Entity> entityManager =
+                ((ServerLevelAccessor) (Object) level).getEntityManager();
         clearEntityStorage(entityManager, pos);
     }
 

@@ -5,12 +5,17 @@
   "compatibilityLevel": "JAVA_21",
   "mixins": [
     "BambooStalkBlockMixin",
+    "ChunkHolderAccessor",
     "ChunkMapAccessor",
+    "DistanceManagerAccessor",
+    "DistanceManagerMixin",
     "EntityStorageAccessor",
     "MinecraftServerMixin",
     "PersistentEntitySectionManagerAccessor",
     "PlayerAdvancementsMixin",
-    "ServerLevelAccessor"
+    "ServerChunkCacheAccessor",
+    "ServerLevelAccessor",
+    "ThreadedLevelLightEngineAccessor"
   ],
   "client": [
   ],
