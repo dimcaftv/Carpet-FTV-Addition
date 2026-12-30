@@ -7,8 +7,10 @@ import dimcaftv.carpet_ftv_addition.CarpetFTVAddition;
 import dimcaftv.carpet_ftv_addition.chunkdelete.ChunkDeletionManager;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.coordinates.ColumnPosArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.ChunkPos;
 
 import java.util.LinkedHashSet;
 import java.util.Map;
@@ -25,7 +27,13 @@ public final class ChunkDeleteCommand {
                         .then(Commands.argument("ticks", LongArgumentType.longArg(0))
                                 .executes(ctx -> queue(ctx, -1))
                                 .then(Commands.argument("radius", LongArgumentType.longArg(0))
-                                        .executes(ctx -> queue(ctx, LongArgumentType.getLong(ctx, "radius"))))))
+                                        .executes(ctx -> queue(ctx, LongArgumentType.getLong(ctx, "radius"))))
+                                .then(Commands.argument("from", ColumnPosArgument.columnPos())
+                                        .then(Commands.argument("to", ColumnPosArgument.columnPos())
+                                                .executes(ctx -> queueRange(ctx, LongArgumentType.getLong(ctx, "ticks"))))))
+                        .then(Commands.argument("from", ColumnPosArgument.columnPos())
+                                .then(Commands.argument("to", ColumnPosArgument.columnPos())
+                                        .executes(ctx -> queueRange(ctx, null)))))
                 .then(Commands.literal("list").executes(ChunkDeleteCommand::list))
                 .then(Commands.literal("clear").executes(ChunkDeleteCommand::clear)));
     }
@@ -40,6 +48,31 @@ public final class ChunkDeleteCommand {
             source.sendSuccess(() -> Component.literal(
                     "Chunk scan " + dimension + ": checked " + result.scanned() + " chunks, " + result.matched()
                             + " with inhabitedTime < " + ticks + ", added " + result.added()
+                            + ", already queued " + result.alreadyQueued() + ", skipped by tickets "
+                            + result.skippedTickets() + ". Restart the server to apply."), true);
+            return (int) Math.min(Integer.MAX_VALUE, result.added());
+        } catch (Exception e) {
+            CarpetFTVAddition.LOGGER.error("Chunk deletion scan failed in {}", level.dimension().identifier(), e);
+            source.sendFailure(Component.literal("Chunk scan failed: " + e.getMessage()));
+            return 0;
+        }
+    }
+
+    private static int queueRange(CommandContext<CommandSourceStack> ctx, Long ticks) {
+        CommandSourceStack source = ctx.getSource();
+        ChunkPos from = ColumnPosArgument.getColumnPos(ctx, "from").toChunkPos();
+        ChunkPos to = ColumnPosArgument.getColumnPos(ctx, "to").toChunkPos();
+        ServerLevel level = source.getLevel();
+        try {
+            ChunkDeletionManager.ScanResult result = ticks == null
+                    ? ChunkDeletionManager.queueArea(level, from, to)
+                    : ChunkDeletionManager.queueArea(level, ticks, from, to);
+            String dimension = level.dimension().identifier().toString();
+            String filter = ticks == null ? "" : result.matched() + " with inhabitedTime < " + ticks + ", ";
+            source.sendSuccess(() -> Component.literal(
+                    "Chunk rectangle " + Math.min(from.x, to.x) + ".." + Math.max(from.x, to.x) + ", "
+                            + Math.min(from.z, to.z) + ".." + Math.max(from.z, to.z) + " in " + dimension
+                            + ": checked " + result.scanned() + " chunks, " + filter + "added " + result.added()
                             + ", already queued " + result.alreadyQueued() + ", skipped by tickets "
                             + result.skippedTickets() + ". Restart the server to apply."), true);
             return (int) Math.min(Integer.MAX_VALUE, result.added());

@@ -19,7 +19,6 @@ import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 
 public final class RegenScheduler {
-    private static final int MAX_TICKS_WAITING = 7200;
     private static final Object LOCK = new Object();
     private static Job active;
 
@@ -170,7 +169,7 @@ public final class RegenScheduler {
 
             if (!chunkGenFuture.isDone()) {
                 ticksWaiting++;
-                if (ticksWaiting > MAX_TICKS_WAITING) {
+                if (ticksWaiting > ChunkRegenerator.MAX_TICKS_WAITING) {
                     chunkGenFuture.cancel(false);
                     abort("timed out (chunk " + chunks.get(idx).x + ", " + chunks.get(idx).z + ")");
                 }
@@ -187,7 +186,7 @@ public final class RegenScheduler {
 
             if (!neighborPrepFuture.isDone()) {
                 ticksWaiting++;
-                if (ticksWaiting > MAX_TICKS_WAITING) {
+                if (ticksWaiting > ChunkRegenerator.MAX_TICKS_WAITING) {
                     chunkGenFuture.cancel(false);
                     neighborPrepFuture.cancel(false);
                     abort("timed out neighbor prep (chunk " + chunks.get(idx).x + ", " + chunks.get(idx).z + ")");

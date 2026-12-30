@@ -7,15 +7,13 @@
     "BambooStalkBlockMixin",
     "ChunkHolderAccessor",
     "ChunkMapAccessor",
-    "DistanceManagerAccessor",
     "DistanceManagerMixin",
     "EntityStorageAccessor",
     "MinecraftServerMixin",
     "PersistentEntitySectionManagerAccessor",
     "PlayerAdvancementsMixin",
     "ServerChunkCacheAccessor",
-    "ServerLevelAccessor",
-    "ThreadedLevelLightEngineAccessor"
+    "ServerLevelAccessor"
   ],
   "client": [
   ],

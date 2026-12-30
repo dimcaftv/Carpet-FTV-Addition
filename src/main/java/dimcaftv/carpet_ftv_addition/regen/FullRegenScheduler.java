@@ -10,7 +10,6 @@ import net.minecraft.world.level.ChunkPos;
 import java.util.List;
 
 public final class FullRegenScheduler {
-    static final int MAX_TICKS_WAITING = 7200;
     private static final Object LOCK = new Object();
     private static Job active;
 

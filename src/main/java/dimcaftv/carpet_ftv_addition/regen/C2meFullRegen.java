@@ -35,10 +35,6 @@ public final class C2meFullRegen {
     private C2meFullRegen() {
     }
 
-    public static boolean isAvailable() {
-        return C2ME_PRESENT;
-    }
-
     private static synchronized void ensureInitialized() {
         if (initialized) {
             return;

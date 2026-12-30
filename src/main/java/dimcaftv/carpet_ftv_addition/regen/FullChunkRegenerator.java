@@ -100,7 +100,7 @@ public final class FullChunkRegenerator {
 
         private void checkTimeout(String phase) {
             ticksWaiting++;
-            if (ticksWaiting > FullRegenScheduler.MAX_TICKS_WAITING) {
+            if (ticksWaiting > ChunkRegenerator.MAX_TICKS_WAITING) {
                 if (chunkGenFuture != null) {
                     chunkGenFuture.cancel(false);
                 }

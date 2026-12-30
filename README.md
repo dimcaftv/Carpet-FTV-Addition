@@ -6,26 +6,32 @@ Because why not
 
 ### fakePlayerAnnounceAdvancements
 
+
 * Type: `Boolean`
 * Default value: `true`
-* Categories: `FTV`
+* Description: Announces advancements completed by fake players in chat. When disabled, fake player advancement messages
+  are suppressed.
 
 ### consoleLogAdvancements
+
 * Type: `Boolean`
 * Default value: `true`
-* Categories: `FTV`
+* Description: Logs advancement announcements to the server console. When disabled, vanilla advancement messages are no
+  longer written to the console.
 
 ### advancementAnnouncementThreshold
 
 * Type: `Integer`
 * Default value: `0`
-* Categories: `FTV`
+* Description: Minimum number of obtained advancements required before a player's new advancements are announced in
+  chat. Works with the `bac_advancements` scoreboard objective (BACAP); `0` disables the threshold.
 
 ### antiBambooCrash
 
 * Type: `Boolean`
 * Default value: `false`
-* Categories: `FTV`
+* Description: Prevents bone meal from crashing the server when growing bamboo at the world height limit. Bamboo cannot
+  be bonemealed or grown further when there is no room above it.
 
 ## Commands
 
@@ -53,6 +59,10 @@ Requires permission level 3 (admin).
   `InhabitedTime < ticks`. Chunks with saved tickets (force-loaded, portals, etc.) are skipped. Optional `radius` (in
   blocks) excludes chunks intersecting the square `[-radius, radius]` around block coordinates 0,0 from scanning.
   Blocks the server while scanning.
+* `/chunkdelete queue <ticks> <from> <to>` — same as `queue`, but only scans chunks inside the rectangle between
+  column positions `from` and `to` (like `/regen`).
+* `/chunkdelete queue <from> <to>` — queues every existing chunk inside the rectangle without filtering by
+  `InhabitedTime`; chunks with saved tickets are still skipped.
 * `/chunkdelete list` — shows queued chunk counts per dimension.
 * `/chunkdelete clear` — clears the pending list.
 

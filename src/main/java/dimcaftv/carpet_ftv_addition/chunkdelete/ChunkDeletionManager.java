@@ -116,6 +116,34 @@ public final class ChunkDeletionManager {
     }
 
     public static ScanResult queueScan(ServerLevel level, long threshold, long exclusionRadius) throws IOException {
+        return queueScan(level, threshold, exclusionRadius, null);
+    }
+
+    public static ScanResult queueArea(ServerLevel level, long threshold, ChunkPos from, ChunkPos to) throws IOException {
+        return queueArea(level, Long.valueOf(threshold), from, to);
+    }
+
+    public static ScanResult queueArea(ServerLevel level, ChunkPos from, ChunkPos to) throws IOException {
+        return queueArea(level, null, from, to);
+    }
+
+    private static ScanResult queueArea(ServerLevel level, Long threshold, ChunkPos from, ChunkPos to) throws IOException {
+        int minX = Math.min(from.x, to.x), maxX = Math.max(from.x, to.x);
+        int minZ = Math.min(from.z, to.z), maxZ = Math.max(from.z, to.z);
+        return queueScan(level, threshold, -1, new Area(minX, maxX, minZ, maxZ));
+    }
+
+    private record Area(int minX, int maxX, int minZ, int maxZ) {
+        boolean contains(int x, int z) {
+            return x >= minX && x <= maxX && z >= minZ && z <= maxZ;
+        }
+
+        boolean intersectsRegion(int rx, int rz) {
+            return rx * 32 <= maxX && rx * 32 + 31 >= minX && rz * 32 <= maxZ && rz * 32 + 31 >= minZ;
+        }
+    }
+
+    private static ScanResult queueScan(ServerLevel level, Long threshold, long exclusionRadius, Area area) throws IOException {
         MinecraftServer server = level.getServer();
         ResourceKey<Level> dimension = level.dimension();
         String dimensionId = dimension.identifier().toString();
@@ -134,9 +162,11 @@ public final class ChunkDeletionManager {
 
         long scanned = 0, matched = 0, added = 0, alreadyQueued = 0, skippedTickets = 0;
         for (Map.Entry<Long, Long> entry : loadedInhabited.entrySet()) {
-            if (isExcluded(new ChunkPos(entry.getKey()), exclusionRadius)) continue;
+            ChunkPos loadedPos = new ChunkPos(entry.getKey());
+            if (isExcluded(loadedPos, exclusionRadius)) continue;
+            if (area != null && !area.contains(loadedPos.x, loadedPos.z)) continue;
             scanned++;
-            if (entry.getValue() >= threshold) continue;
+            if (threshold != null && entry.getValue() >= threshold) continue;
             matched++;
             if (hasTickets(tickets, entry.getKey())) {
                 skippedTickets++;
@@ -165,6 +195,7 @@ public final class ChunkDeletionManager {
                 } catch (NumberFormatException e) {
                     continue;
                 }
+                if (area != null && !area.intersectsRegion(rx, rz)) continue;
                 RegionFile regionFile;
                 try {
                     regionFile = new RegionFile(info, file, regionDir, true);
@@ -177,18 +208,21 @@ public final class ChunkDeletionManager {
                         for (int lz = 0; lz < 32; lz++) {
                             ChunkPos pos = new ChunkPos(rx * 32 + lx, rz * 32 + lz);
                             long key = pos.toLong();
-                            if (isExcluded(pos, exclusionRadius) || loadedInhabited.containsKey(key) || !regionFile.hasChunk(pos))
+                            if (isExcluded(pos, exclusionRadius) || (area != null && !area.contains(pos.x, pos.z))
+                                    || loadedInhabited.containsKey(key) || !regionFile.hasChunk(pos))
                                 continue;
                             scanned++;
-                            long inhabited;
-                            try (DataInputStream in = regionFile.getChunkDataInputStream(pos)) {
-                                if (in == null) continue;
-                                inhabited = NbtIo.read(in, NbtAccounter.unlimitedHeap()).getLongOr("InhabitedTime", 0L);
-                            } catch (Exception e) {
-                                CarpetFTVAddition.LOGGER.warn("Failed to read inhabited time of chunk {} in {}", pos, file, e);
-                                continue;
+                            if (threshold != null) {
+                                long inhabited;
+                                try (DataInputStream in = regionFile.getChunkDataInputStream(pos)) {
+                                    if (in == null) continue;
+                                    inhabited = NbtIo.read(in, NbtAccounter.unlimitedHeap()).getLongOr("InhabitedTime", 0L);
+                                } catch (Exception e) {
+                                    CarpetFTVAddition.LOGGER.warn("Failed to read inhabited time of chunk {} in {}", pos, file, e);
+                                    continue;
+                                }
+                                if (inhabited >= threshold) continue;
                             }
-                            if (inhabited >= threshold) continue;
                             matched++;
                             if (hasTickets(tickets, key)) {
                                 skippedTickets++;
